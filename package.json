@@ -1,0 +1,20 @@
+{
+  "name": "local-murdermystery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "一人マダミス（試作）：事件はクラウドが書き、容疑者は手元のモデルが1人ずつ別の文脈で演じる",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "play": "node scripts_play.js",
+    "exp": "node scripts_exp.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  },
+  "license": "MIT",
+  "repository": "github:Subara3/local-murdermystery"
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>試作</title>
+<style>
+  :root { --bg:#f6f7f8; --fg:#1f2328; --sub:#626a73; --line:#d6dade; --box:#fff; --acc:#1f6feb; --soft:#eef1f4; --warn:#b42318; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Noto Sans JP","Yu Gothic UI",sans-serif; font-size:14px; height:100vh; display:grid; grid-template-rows:auto 1fr; }
+  header { display:flex; gap:12px; align-items:center; padding:8px 16px; border-bottom:1px solid var(--line); background:var(--box); }
+  header h1 { font-size:15px; margin:0; }
+  header .sp { flex:1; }
+  header .stat { color:var(--sub); font-size:12px; font-variant-numeric:tabular-nums; }
+  select, input, textarea, button { font:inherit; }
+  select, input[type=text], textarea { border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:#fff; }
+  button { padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .wrap { display:grid; grid-template-columns:330px 1fr 300px; min-height:0; }
+  .col { overflow:auto; padding:14px 16px; min-height:0; }
+  .left { border-right:1px solid var(--line); background:var(--box); }
+  .right { border-left:1px solid var(--line); background:var(--box); }
+  h2 { font-size:13px; color:var(--sub); margin:16px 0 6px; font-weight:600; }
+  h2:first-child { margin-top:0; }
+  .intro { line-height:1.8; white-space:pre-wrap; }
+  .places { display:flex; flex-wrap:wrap; gap:6px; }
+  .places button.done { color:var(--sub); background:var(--soft); }
+  .ev { border:1px solid var(--line); border-radius:6px; padding:6px 8px; margin:6px 0; font-size:13px; line-height:1.6; }
+  .ev b { display:block; font-size:12px; }
+  .ev.new { border-color:var(--acc); }
+  .look { color:var(--sub); font-size:13px; margin:6px 0; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:-14px -16px 0; padding:8px 16px 0; background:var(--box); position:sticky; top:-14px; z-index:1; }
+  .tab { border:1px solid transparent; border-bottom:none; border-radius:6px 6px 0 0; padding:6px 12px; background:none; }
+  .tab.on { border-color:var(--line); background:var(--bg); margin-bottom:-1px; font-weight:600; }
+  .who { color:var(--sub); margin:12px 0; line-height:1.7; }
+  .talk { min-height:200px; }
+  .q { margin:14px 0 4px; color:var(--sub); }
+  .q .shown { font-size:12px; border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-right:6px; }
+  .a { line-height:1.9; white-space:pre-wrap; }
+  .meta { color:var(--sub); font-size:11px; }
+  .askbar { display:flex; gap:6px; position:sticky; bottom:-14px; background:var(--bg); padding:10px 0 14px; margin-top:12px; }
+  .askbar input { flex:1; }
+  .accuse label { display:block; font-size:12px; color:var(--sub); margin:10px 0 4px; }
+  .accuse select, .accuse textarea { width:100%; }
+  .accuse textarea { height:70px; resize:vertical; }
+  .verdict { line-height:1.8; white-space:pre-wrap; }
+  .verdict .big { font-size:18px; font-weight:700; margin:6px 0; }
+  .verdict .ok { color:var(--ok); } .verdict .ng { color:var(--warn); }
+  .unfair { font-size:12px; border-left:3px solid var(--line); padding:4px 8px; margin:6px 0; color:var(--sub); }
+  .err { color:var(--warn); font-size:13px; margin:8px 0; }
+  .wait { color:var(--sub); font-size:13px; margin:8px 0; }
+  .empty { color:var(--sub); padding:40px 0; text-align:center; line-height:2; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">一人マダミス（試作）</h1>
+  <select id="cases"></select>
+  <button id="newcase">新しい事件を書いてもらう</button>
+  <span class="sp"></span>
+  <span class="stat" id="stat"></span>
+</header>
+<div class="wrap">
+  <section class="col left" id="left"><div class="empty">事件を選ぶか、新しく書いてもらってください。</div></section>
+  <section class="col" id="center"></section>
+  <section class="col right" id="right"></section>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
