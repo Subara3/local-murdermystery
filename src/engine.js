@@ -116,20 +116,20 @@ const str = (description) => ({ type: 'string', description });
 const arr = (items, description) => ({ type: 'array', items, description });
 
 const CASE_SCHEMA = obj({
-  title: str('事件の呼び名（例：〇〇荘の入稿データ消失）。20字以内'),
+  title: str('事件の呼び名（例：〇〇荘の殺人）。20字以内'),
   place: str('事件の場所。40字以内'),
   intro: str('探偵（プレイヤー）が最初に知らされる状況。何が起きて、いつ気づいて、誰がいたか。400字以内'),
   suspects: arr(obj({
     id: str('s1〜s4'),
     name: str('フルネーム（ふりがなは不要）'),
-    role: str('合同誌での担当（例：表紙、編集、寄稿）'),
+    role: str('その場での立場（例：館の主人の甥、同じ便の乗客）'),
     profile: str('探偵に見えている人物紹介。80字以内'),
     speech: str('口調の説明と、その人らしい台詞の例を2つ'),
     story: str('その人の当夜の本当の行動。時刻つきで。本人の視点。400字以内'),
     told: str('探偵に聞かれたときに話す当夜の行動。story から secret に関わる部分を伏せるか、言い逃れに置き換えた版。時刻つき、本人の視点。それ以外は story と同じ事実にする。400字以内'),
     nervous: str('触れられると落ち着かなくなる話題。何を隠しているかは書かない。30字以内'),
     knows: str('ほかの人について見聞きしたこと。聞かれれば話す。推理の手がかりになる事実を入れる。300字以内'),
-    secret: str('隠していること（犯人なら、データを消したこと）。200字以内'),
+    secret: str('隠していること（犯人なら、自分がやったこと）。200字以内'),
     cover: str('secret について聞かれたときの言い逃れ。150字以内'),
     admits: arr(obj({
       evidence: str('突きつけられたら認める証拠の id'),
@@ -148,9 +148,9 @@ const CASE_SCHEMA = obj({
     text: str('探偵が読める内容。150字以内'),
   }), '6〜9件。どれかの場所に必ず置く'),
   truth: obj({
-    culprit: str('データを消した容疑者の id'),
-    how: str('どうやって消したか。150字以内'),
-    why: str('なぜ消したか。150字以内'),
+    culprit: str('犯人の容疑者の id'),
+    how: str('どうやったか。150字以内'),
+    why: str('なぜやったか。150字以内'),
     timeline: str('当夜の全員の動きを時刻順に。500字以内'),
     keys: arr(str('決め手になる証拠の id'), ''),
     solution: str('解決編。探偵役の語りで、手がかりをどうつなぐと犯人にたどり着くか。600字以内'),
@@ -166,15 +166,24 @@ const CASE_SYSTEM = [
   '- 犯人以外の3人も、事件とは別のことを隠していて、それが疑わしく見える（ミスリード）',
   '- 時刻と場所が人によって食い違わないよう、truth.timeline に全員の動きを書き、それに合わせて各自の story を書く',
   '- 手元のモデルには、ふだんは told（隠しごとを伏せた版の記憶）だけを渡し、admits の証拠を突きつけられたときに初めて story を渡す。told は、隠しごと以外は story と同じ事実にする。told がほかの人の knows や証拠と食い違うのはよい（それが手がかりになる）',
-  '- admits の evidence は evidence の id と一致させる。犯人の admits には、決め手の証拠を見せられたら消したことを認める項目を入れる',
-  '- 殺人・暴力・けが・動物が傷つく話は書かない。実在の人物・団体・イベント名・作品名は使わない',
+  '- admits の evidence は evidence の id と一致させる。犯人の admits には、決め手の証拠を見せられたら犯行を認める項目を入れる',
+  '- 犯行の場面を残酷に書き込まない（推理に要る事実だけ書く）',
   '\n# 枠組み\n' + SETTING(),
 ].join('\n');
+
+// これまでに書いた事件（舞台や事件の種類を重ねないために渡す）
+function pastCases() {
+  const list = fs.readdirSync(CASES).filter((f) => f.endsWith('.json')).map((f) => {
+    const c = JSON.parse(fs.readFileSync(path.join(CASES, f), 'utf8'));
+    return `- ${c.title}（${c.place}）`;
+  });
+  return list.length ? `\n\nこれまでに書いた事件（これらと舞台・事件の種類を重ねない）：\n${list.join('\n')}` : '';
+}
 
 async function newCase(hint = '') {
   const r = await claude({
     system: CASE_SYSTEM,
-    user: '事件を1つ書いてください。' + (hint ? `\n希望：${hint}` : ''),
+    user: '事件を1つ書いてください。' + pastCases() + (hint ? `\n希望：${hint}` : ''),
     schema: CASE_SCHEMA, effort: EFFORT_CASE, tag: 'case',
   });
   const c = r.out;

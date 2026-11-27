@@ -17,6 +17,7 @@ function stat() {
     ? `容疑者：${info.local || ''}（手元）　事件と採点：${info.cloud || ''}（クラウド）　$${(info.spent || 0).toFixed(3)} / $${info.budget ?? ''}`
     : `容疑者：${info.local || ''}（手元）　APIキーなし：同梱の事件で遊べます（採点の代わりに解決編）`;
   $('newcase').disabled = !info.hasKey;
+  $('hint').disabled = !info.hasKey;
   $('newcase').title = info.hasKey ? '' : '新しい事件を書くにはClaudeのAPIキーが要ります';
 }
 async function refreshInfo(selectId) {
@@ -70,7 +71,7 @@ function renderRight() {
     <div class="accuse">
       <h2>推理を出す</h2>
       <div class="meta">${info.hasKey ? '出すとクラウドが真相と突き合わせて採点します。' : '出すと解決編が出ます（APIキーがないので採点はしません）。'}出したあとは聞き込みできません。</div>
-      <label>データを消したのは</label>
+      <label>犯人は</label>
       <select id="who">${v.suspects.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>
       <label>どうやって</label><textarea id="how"></textarea>
       <label>なぜ</label><textarea id="why"></textarea>
@@ -85,7 +86,7 @@ function renderVerdict(r) {
     <div class="verdict">
       <h2>結果</h2>
       <div class="big ${r.culprit_ok ? 'ok' : 'ng'}">${r.culprit_ok ? '犯人は当たり' : '犯人は外れ'}</div>
-      <div class="meta">${r.how == null ? '' : `方法 ${r.how}/2　動機 ${r.why}/2　`}データを消したのは ${esc(r.culpritName)}</div>
+      <div class="meta">${r.how == null ? '' : `方法 ${r.how}/2　動機 ${r.why}/2　`}犯人は ${esc(r.culpritName)}</div>
       <h2>講評</h2>${esc(r.review)}
       <h2>解決編</h2>${esc(r.truth.solution)}
       ${r.how == null ? '' : `<h2>容疑者を演じた手元のモデルの点検（${r.unfair.length}件）</h2>`}
@@ -155,7 +156,7 @@ $('newcase').onclick = async () => {
   $('left').innerHTML = '<div class="wait">クラウドが事件を書いています（2〜3分）……</div>';
   $('center').innerHTML = ''; $('right').innerHTML = '';
   try {
-    const r = await call('newCase', '');
+    const r = await call('newCase', $('hint').value.trim());
     await refreshInfo(r.id);
     view = r; fresh = new Set(); current = '';
     renderAll();
