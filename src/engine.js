@@ -323,7 +323,13 @@ async function groundedReply(msgs) {
   return { text: last?.reply || '……ごめん、そこはよく覚えていない。', quote: last?.quote || '', sec, tokens, retries: 2, fallback: true };
 }
 
-const cleanReply = (t) => String(t).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^「([\s\S]*)」$/, '$1').trim();
+// 手元のモデルが、返事の文の中に JSON の続き（"}# 根拠：…{ や {"quote": … ）まで書くことがある。そこから後ろは捨てる
+const stripLeak = (t) => String(t)
+  .replace(/\s*["”]?\s*[}\]]\s*#?\s*(根拠|quote)\s*[:：][\s\S]*$/i, '')
+  .replace(/\s*#\s*(根拠|quote)\s*[:：][\s\S]*$/i, '')
+  .replace(/\s*\{\s*["”]?(quote|reply)["”]?\s*[:：][\s\S]*$/i, '')
+  .replace(/\s*["”]\s*[}\]]\s*[{\[]?\s*$/, '');
+const cleanReply = (t) => stripLeak(String(t).replace(/<think>[\s\S]*?<\/think>/g, '')).replace(/^「([\s\S]*)」$/, '$1').trim();
 
 async function ask(suspectId, question, showId = '') {
   const s = caseData.suspects.find((x) => x.id === suspectId);
